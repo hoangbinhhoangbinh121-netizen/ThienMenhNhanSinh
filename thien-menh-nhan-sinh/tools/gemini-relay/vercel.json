@@ -1,0 +1,7 @@
+{
+  "regions": ["sin1"],
+  "functions": { "api/proxy.js": { "maxDuration": 60 } },
+  "rewrites": [
+    { "source": "/v1beta/:path*", "destination": "/api/proxy?path=:path*" }
+  ]
+}

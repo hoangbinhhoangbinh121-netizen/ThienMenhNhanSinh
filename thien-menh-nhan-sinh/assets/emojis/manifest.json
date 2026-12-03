@@ -1,0 +1,230 @@
+[
+  {
+    "name": "tm_linh_thach",
+    "key": "linh_thach",
+    "label": "Linh Thạch",
+    "file": "tm_linh_thach.png"
+  },
+  {
+    "name": "tm_tang_kinh_cac",
+    "key": "tang_kinh_cac",
+    "label": "Tàng Kinh Các",
+    "file": "tm_tang_kinh_cac.png"
+  },
+  {
+    "name": "tm_than_thong",
+    "key": "than_thong",
+    "label": "Thần Thông",
+    "file": "tm_than_thong.png"
+  },
+  {
+    "name": "tm_van_bao_cac",
+    "key": "van_bao_cac",
+    "label": "Vạn Bảo Các",
+    "file": "tm_van_bao_cac.png"
+  },
+  {
+    "name": "tm_the_chat",
+    "key": "the_chat",
+    "label": "Thể Chất",
+    "file": "tm_the_chat.png"
+  },
+  {
+    "name": "tm_di_san",
+    "key": "di_san",
+    "label": "Di Sản",
+    "file": "tm_di_san.png"
+  },
+  {
+    "name": "tm_luan_hoi",
+    "key": "luan_hoi",
+    "label": "Luân Hồi",
+    "file": "tm_luan_hoi.png"
+  },
+  {
+    "name": "tm_ngoai_gioi",
+    "key": "ngoai_gioi",
+    "label": "Ngoại Giới",
+    "file": "tm_ngoai_gioi.png"
+  },
+  {
+    "name": "tm_nhan_sinh",
+    "key": "nhan_sinh",
+    "label": "Nhân Sinh",
+    "file": "tm_nhan_sinh.png"
+  },
+  {
+    "name": "tm_the_gioi",
+    "key": "the_gioi",
+    "label": "Thế Giới",
+    "file": "tm_the_gioi.png"
+  },
+  {
+    "name": "tm_admin",
+    "key": "admin",
+    "label": "Quản trị",
+    "file": "tm_admin.png"
+  },
+  {
+    "name": "tm_thanh_tuu",
+    "key": "thanh_tuu",
+    "label": "Thành tựu",
+    "file": "tm_thanh_tuu.png"
+  },
+  {
+    "name": "tm_danh_hieu",
+    "key": "danh_hieu",
+    "label": "Danh hiệu",
+    "file": "tm_danh_hieu.png"
+  },
+  {
+    "name": "tm_npc",
+    "key": "npc",
+    "label": "NPC",
+    "file": "tm_npc.png"
+  },
+  {
+    "name": "tm_thoi_gian",
+    "key": "thoi_gian",
+    "label": "Thời gian",
+    "file": "tm_thoi_gian.png"
+  },
+  {
+    "name": "tm_ai",
+    "key": "ai",
+    "label": "AI",
+    "file": "tm_ai.png"
+  },
+  {
+    "name": "tm_ok",
+    "key": "ok",
+    "label": "Thành công",
+    "file": "tm_ok.png"
+  },
+  {
+    "name": "tm_loi",
+    "key": "loi",
+    "label": "Lỗi",
+    "file": "tm_loi.png"
+  },
+  {
+    "name": "tm_canh_gioi",
+    "key": "canh_gioi",
+    "label": "Cảnh giới",
+    "file": "tm_canh_gioi.png"
+  },
+  {
+    "name": "tm_tai_san",
+    "key": "tai_san",
+    "label": "Tài sản",
+    "file": "tm_tai_san.png"
+  },
+  {
+    "name": "tm_dot_pha",
+    "key": "dot_pha",
+    "label": "Đột phá",
+    "file": "tm_dot_pha.png"
+  },
+  {
+    "name": "tm_phap_bao",
+    "key": "phap_bao",
+    "label": "Pháp bảo",
+    "file": "tm_phap_bao.png"
+  },
+  {
+    "name": "tm_the_luc",
+    "key": "the_luc",
+    "label": "Thế lực",
+    "file": "tm_the_luc.png"
+  },
+  {
+    "name": "tm_ban_do",
+    "key": "ban_do",
+    "label": "Bản đồ",
+    "file": "tm_ban_do.png"
+  },
+  {
+    "name": "tm_bien_co",
+    "key": "bien_co",
+    "label": "Biến cố",
+    "file": "tm_bien_co.png"
+  },
+  {
+    "name": "tm_dinh_menh",
+    "key": "dinh_menh",
+    "label": "Định mệnh",
+    "file": "tm_dinh_menh.png"
+  },
+  {
+    "name": "tm_truyen_thua",
+    "key": "truyen_thua",
+    "label": "Truyền thừa",
+    "file": "tm_truyen_thua.png"
+  },
+  {
+    "name": "tm_sao_luu",
+    "key": "sao_luu",
+    "label": "Sao lưu",
+    "file": "tm_sao_luu.png"
+  },
+  {
+    "name": "tm_thong_ke",
+    "key": "thong_ke",
+    "label": "Thống kê",
+    "file": "tm_thong_ke.png"
+  },
+  {
+    "name": "tm_w_mortal",
+    "key": "w_mortal",
+    "label": "Phàm Nhân Giới",
+    "file": "tm_w_mortal.png"
+  },
+  {
+    "name": "tm_w_wuxia",
+    "key": "w_wuxia",
+    "label": "Võ Hiệp Giới",
+    "file": "tm_w_wuxia.png"
+  },
+  {
+    "name": "tm_w_cultivation",
+    "key": "w_cultivation",
+    "label": "Tu Tiên Giới",
+    "file": "tm_w_cultivation.png"
+  },
+  {
+    "name": "tm_w_magic",
+    "key": "w_magic",
+    "label": "Ma Pháp Giới",
+    "file": "tm_w_magic.png"
+  },
+  {
+    "name": "tm_w_fantasy",
+    "key": "w_fantasy",
+    "label": "Kỳ Huyễn Giới",
+    "file": "tm_w_fantasy.png"
+  },
+  {
+    "name": "tm_w_apocalypse",
+    "key": "w_apocalypse",
+    "label": "Tận Thế Giới",
+    "file": "tm_w_apocalypse.png"
+  },
+  {
+    "name": "tm_w_primordial",
+    "key": "w_primordial",
+    "label": "Hồng Hoang Giới",
+    "file": "tm_w_primordial.png"
+  },
+  {
+    "name": "tm_w_mythology",
+    "key": "w_mythology",
+    "label": "Thần Thoại Giới",
+    "file": "tm_w_mythology.png"
+  },
+  {
+    "name": "tm_w_multiverse",
+    "key": "w_multiverse",
+    "label": "Đa Nguyên Giới",
+    "file": "tm_w_multiverse.png"
+  }
+]
