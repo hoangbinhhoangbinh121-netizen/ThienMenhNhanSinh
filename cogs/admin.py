@@ -49,8 +49,14 @@ class Admin(commands.GroupCog, group_name="admin", group_description="Quản tr�
             if hanh_dong in ("primary", "enable", "disable"):
                 if not provider or not (s.ai.set_primary(provider) if hanh_dong == "primary" else s.ai.set_enabled(provider, hanh_dong == "enable")):
                     raise SimulationError("Provider không tồn tại.")
-            txt = "\n".join(f"{'🟢' if p['enabled'] else '⚫'} **{p['name']}** `{p['model']}` · breaker {p['breaker']} · key {p['keys_healthy']}/{p['keys_total']} · "
-                            f"{p['calls']} gọi · {p['prompt_tokens'] + p['completion_tokens']:,} token · ${p['cost_usd']:.4f}" for p in s.ai.status())
+            def _line(p: dict) -> str:
+                ln = (f"{'🟢' if p['enabled'] else '⚫'} **{p['name']}** `{p['model']}` · breaker {p['breaker']} · key {p['keys_healthy']}/{p['keys_total']} · "
+                      f"{p['calls']} gọi · {p.get('errors', 0)} lỗi · {p['prompt_tokens'] + p['completion_tokens']:,} token · ${p['cost_usd']:.4f}")
+                if p.get("last_error"):
+                    ln += "\n└ Lỗi gần nhất: " + " ".join(str(p["last_error"]).replace("`", "'").split())[:300]
+                return ln
+
+            txt = "\n".join(_line(p) for p in s.ai.status())
         await interaction.followup.send(embed=discord.Embed(title=f"{icon('ai')} AI Providers", description=txt, color=embeds.GREY), ephemeral=True)
 
     # ── World

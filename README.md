@@ -12,12 +12,34 @@ Chạy thủ công (không cần database server): `pip install -r requirements.
 Muốn dùng PostgreSQL: đặt `DATABASE_URL=postgresql://…` và `pip install -r requirements-postgres.txt`.
 
 ## Mới ở v3 – tự tạo `.env`, chạy được trên host nhỏ
-* **Tự tạo / tự bổ sung `.env` khi khởi động** (`envfile.py`): chưa có file → tạo mới với mọi biến (`DISCORD_TOKEN`, `GEMINI_API_KEYS`, `GEMINI_MODEL`, `DATABASE_URL`, `ADMIN_IDS`…); đã có file → chỉ **thêm biến còn thiếu** ở cuối, không sửa/xoá dòng của bạn. Lần đầu chạy chưa có token, bot ghi log hướng dẫn rồi dừng; mở `.env` (tab **Files** của host), điền `DISCORD_TOKEN` và `GEMINI_API_KEYS`, bấm Start lại.
+* **Tự tạo / tự bổ sung `.env` khi khởi động** (`envfile.py`): chưa có file → tạo mới chỉ gồm các dòng `KEY=giá_trị` (không mô tả; ý nghĩa nằm trong bảng bên dưới); đã có file → chỉ **thêm biến còn thiếu** ở cuối, không sửa/xoá dòng của bạn. Lần đầu chạy chưa có token, bot ghi log hướng dẫn rồi dừng; mở `.env` (tab **Files** của host), điền `DISCORD_TOKEN` và `GEMINI_API_KEYS`, bấm Start lại.
 * Biến đặt ở tab Startup/Variables của host được ưu tiên hơn `.env`; biến để trống được coi như chưa đặt. Tự bỏ khoảng trắng/dấu ngoặc kép thừa; chấp nhận cả `GEMINI_API_KEY` (số ít) và nhiều key cách nhau dấu phẩy/xuống dòng; `GEMINI_MODEL=models/gemini-…` được tự rút gọn.
-* **Gemini mặc định `gemini-3.6-flash`** (`gemini-2.0-flash` của v2 đã ngừng phục vụ nên sẽ báo 404). Đổi model bằng `GEMINI_MODEL`.
+* **Gemini mặc định `gemini-3.6-flash`, dự phòng `gemini-3.5-flash`** (`gemini-2.0-flash` của v2 đã ngừng phục vụ nên báo 404). `GEMINI_MODEL` nhận một hoặc nhiều model cách nhau dấu phẩy: model đầu bị 404 thì tự thử model kế tiếp và nhớ để lần sau bỏ qua. Muốn dùng Gemini 4: `GEMINI_MODEL=gemini-4-hydrogen` (hoặc `gemini-4-hydrogen,gemini-3.6-flash`).
+* Các model Gemini có "suy nghĩ" tính token suy nghĩ chung với câu trả lời nên bot tự nâng sàn `maxOutputTokens` lên 16384 (tránh trả về rỗng). Muốn nhanh/rẻ hơn đặt `GEMINI_THINKING_LEVEL=low`; nếu API từ chối trường này, bot tự bỏ nó và thử lại.
 * `DATABASE_URL` trỏ PostgreSQL mà chưa cài `asyncpg` → **tự dùng SQLite** `data/tmns.db` kèm cảnh báo (v2 bị sập với lỗi "Thiếu thư viện asyncpg").
 * `REDIS_URL` đặt nhưng không kết nối được → tự dùng cache bộ nhớ. Mẫu `.env` mới để trống `REDIS_URL`.
 * Khi khởi động bot in tóm tắt cấu hình (DB, provider AI + số key, Redis) – không bao giờ in token/key.
+
+### Các biến trong `.env`
+| Biến | Ý nghĩa |
+|---|---|
+| `DISCORD_TOKEN` | **Bắt buộc.** Token bot (Developer Portal → Bot → Reset Token). Không chia sẻ, không đưa lên GitHub |
+| `ADMIN_IDS` | ID Discord quản trị viên, cách nhau dấu phẩy |
+| `DEV_GUILD_ID` | ID server để sync lệnh tức thì khi thử nghiệm; trống = sync global |
+| `DATABASE_URL` | `sqlite:///data/tmns.db` (mặc định) hoặc `postgresql://user:pass@host:5432/tmns` |
+| `DB_RESTORE_URL` / `DB_RESTORE_MODE` | Link tải DB lúc khởi động; `missing` = chỉ khi chưa có file, `always` = ghi đè mỗi lần |
+| `GITHUB_TOKEN` | Chỉ cần nếu DB nằm trong repo GitHub private |
+| `REDIS_URL` | Trống = cache bộ nhớ |
+| `AI_PROVIDERS` | Thứ tự dự phòng giữa các provider; provider chưa có key tự bị bỏ qua |
+| `GEMINI_API_KEYS` | Key Gemini (aistudio.google.com/apikey); nhiều key cách nhau dấu phẩy |
+| `GEMINI_MODEL` | Một hoặc nhiều model cách nhau dấu phẩy (xem danh sách tại ai.google.dev/gemini-api/docs/models) |
+| `GEMINI_THINKING_LEVEL` | `low` / `medium` / `high` / `xhigh`; trống = mặc định của Google |
+| `OPENAI_*`, `DEEPSEEK_*` | Key và model của từng provider |
+| `CUSTOM_BASE_URL`, `CUSTOM_API_KEYS`, `CUSTOM_MODEL` | Provider tuỳ chỉnh (API tương thích OpenAI) |
+| `AI_ROLE_PROVIDER` | Gán vai trò AI cho provider ưu tiên, ví dụ `narrative=gemini,npc=deepseek` |
+| `AI_ALLOW_MOCK` | `true` = cho phép AI giả lập; trống = chỉ bật khi không có key nào |
+| `STARTER_LINH_THACH`, `MIN_TURNS_FOR_REWARD`, `DAILY_REWARD_CAP` | Kinh tế Ngoại Giới |
+| `LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` |
 
 ## Lưu dữ liệu bằng file DB (SQLite) – v2
 Không cần Postgres. Toàn bộ dữ liệu nằm trong `data/tmns.db`; file này được tạo tự động và có thể sao lưu / chuyển máy như một file bình thường.

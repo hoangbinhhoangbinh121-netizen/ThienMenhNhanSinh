@@ -112,7 +112,7 @@ class ProviderRuntime:
     timeout: float = 60.0
     enabled: bool = True
     is_mock: bool = False
-    stats: dict = field(default_factory=lambda: {"calls": 0, "errors": 0, "prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0})
+    stats: dict = field(default_factory=lambda: {"calls": 0, "errors": 0, "prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0, "last_error": ""})
 
 
 class APIManager:
@@ -151,6 +151,7 @@ class APIManager:
             nxt = next((r.name for r in order[idx + 1:] if r.enabled), None)
             await self._log("fallback", {"request_id": rid, "from": rt.name, "to": nxt, "reason": errors[-1] if errors else ""})
         await self._log("request_failed", {"request_id": rid, "role": req.role.value, "errors": errors})
+        log.error("Mọi provider AI đều lỗi (%s): %s", req.role.value, " | ".join(errors[-4:])[:600])
         raise AIUnavailable("Mọi nhà cung cấp AI đều không phản hồi: " + " | ".join(errors[-4:]))
 
     async def _try_provider(self, rt: ProviderRuntime, req: AIRequest, errors: list[str]) -> AIResponse | None:
@@ -163,6 +164,8 @@ class APIManager:
                 resp = await rt.provider.complete(req, api_key=ks.key, model=rt.model, timeout=rt.timeout)
             except ProviderError as e:
                 rt.stats["errors"] += 1
+                rt.stats["last_error"] = str(e)[:300]
+                log.warning("AI %s[%s] lỗi (lần %d/%d): %s", rt.name, ks.fp, attempt + 1, rt.max_retries + 1, str(e)[:300])
                 ks.failures += 1
                 errors.append(f"{rt.name}[{ks.fp}]: {e}")
                 await self._log("usage", {"provider": rt.name, "model": rt.model, "role": req.role.value, "ok": False})
@@ -217,7 +220,7 @@ class APIManager:
                 await rt.provider.complete(ping, api_key=ks.key, model=rt.model, timeout=min(rt.timeout, 20))
                 out[rt.name] = {"ok": True, "latency_ms": int((time.monotonic() - t0) * 1000)}
             except ProviderError as e:
-                out[rt.name] = {"ok": False, "error": str(e)[:120]}
+                out[rt.name] = {"ok": False, "error": str(e)[:300]}
         return out
 
     def status(self) -> list[dict]:
@@ -258,7 +261,7 @@ def build_manager(settings, usage_sink: UsageSink | None = None) -> APIManager:
 
     rts: list[ProviderRuntime] = []
     for pc in settings.providers:
-        prov: Provider = GeminiProvider(pc.name, pc.base_url) if pc.kind == "gemini" else OpenAICompatProvider(pc.name, pc.base_url)
+        prov: Provider = GeminiProvider(pc.name, pc.base_url, thinking_level=pc.thinking_level) if pc.kind == "gemini" else OpenAICompatProvider(pc.name, pc.base_url)
         rts.append(ProviderRuntime(pc.name, prov, pc.model, KeyPool(list(pc.api_keys)), bucket=TokenBucket(pc.rpm),
                                    price_in=pc.price_in, price_out=pc.price_out, max_retries=pc.max_retries, timeout=pc.timeout))
     if settings.allow_mock_ai or not rts:

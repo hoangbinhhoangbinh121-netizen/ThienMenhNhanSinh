@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 import envfile
 
-VERSION = "3.0.0"
+VERSION = "3.0.3"
 
 
 def _env(name: str, default: str = "") -> str:
@@ -37,8 +37,14 @@ def _int(name: str, default: int) -> int:
 
 
 def _model(name: str) -> str:
-    """Bỏ tiền tố 'models/' nếu người dùng dán nguyên tên từ tài liệu Google (URL gọi API tự thêm /models/)."""
-    return name[len("models/"):] if name.startswith("models/") else name
+    """Làm sạch tên model; cho phép danh sách dự phòng cách nhau dấu phẩy. Bỏ tiền tố 'models/' (URL gọi API tự thêm /models/)."""
+    parts = []
+    for m in name.split(","):
+        m = m.strip()
+        m = m[len("models/"):] if m.startswith("models/") else m
+        if m:
+            parts.append(m)
+    return ",".join(parts)
 
 
 @dataclass(frozen=True)
@@ -53,13 +59,14 @@ class ProviderConfig:
     timeout: float = 60.0
     price_in: float = 0.0  # USD / 1M token
     price_out: float = 0.0
+    thinking_level: str = ""  # chỉ dùng cho Gemini 4: low | medium | high | xhigh; trống = mặc định của Google
 
 
 _DEFAULTS = {
     "openai": ("openai", "https://api.openai.com/v1", "gpt-4o-mini", 0.15, 0.60),
     "deepseek": ("openai", "https://api.deepseek.com/v1", "deepseek-chat", 0.27, 1.10),
-    # gemini-2.0-flash đã ngừng phục vụ → v3 mặc định gemini-3.6-flash (giá USD/1M token chỉ là ước tính để thống kê chi phí)
-    "gemini": ("gemini", "https://generativelanguage.googleapis.com/v1beta", envfile.DEFAULT_GEMINI_MODEL, 0.10, 0.40),
+    # gemini-2.0-flash đã ngừng phục vụ → v3 mặc định gemini-3.6-flash (dự phòng gemini-3.5-flash). Giá USD/1M token ở đây chỉ là ước tính để thống kê chi phí
+    "gemini": ("gemini", "https://generativelanguage.googleapis.com/v1beta", envfile.DEFAULT_GEMINI_MODEL, 1.50, 7.50),
     "custom": ("openai", "", "", 0.0, 0.0),
 }
 
@@ -77,7 +84,10 @@ def _load_providers() -> tuple[ProviderConfig, ...]:
         model = _model(_env(f"{up}_MODEL", model))
         if not keys or not base or not model:
             continue
-        out.append(ProviderConfig(name, kind, base.rstrip("/"), model, keys, price_in=pin, price_out=pout))
+        think = _env("GEMINI_THINKING_LEVEL").lower() if kind == "gemini" else ""
+        if think not in ("", "low", "medium", "high", "xhigh"):
+            think = ""
+        out.append(ProviderConfig(name, kind, base.rstrip("/"), model, keys, price_in=pin, price_out=pout, thinking_level=think))
     return tuple(out)
 
 

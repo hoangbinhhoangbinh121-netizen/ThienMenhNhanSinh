@@ -28,6 +28,18 @@ class EnvFileTests(unittest.TestCase):
         self.assertEqual(got["DISCORD_TOKEN"], "")
         self.assertEqual(got["REDIS_URL"], "")  # mặc định KHÔNG bật Redis
 
+    def test_file_has_only_variables_no_comments_or_blank_lines(self):
+        envfile.ensure_env_file(self.path)
+        lines = self.path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), len(envfile.SCHEMA))
+        for ln in lines:
+            self.assertRegex(ln, r"^[A-Z0-9_]+=")
+        # phần tự thêm vào file cũ cũng chỉ là dòng biến
+        self.path.write_text("DISCORD_TOKEN=x\n", encoding="utf-8")
+        envfile.ensure_env_file(self.path)
+        for ln in self.path.read_text(encoding="utf-8").splitlines():
+            self.assertRegex(ln, r"^[A-Z0-9_]+=")
+
     def test_tops_up_missing_and_keeps_user_lines(self):
         original = 'DISCORD_TOKEN="abc.def"\nGEMINI_API_KEYS=k1,k2   # của tôi\nAI_PROVIDERS=gemini'  # không có \n cuối
         self.path.write_text(original, encoding="utf-8")
@@ -95,6 +107,11 @@ class ConfigTests(unittest.TestCase):
         with self._env(GEMINI_API_KEYS='"k1"', GEMINI_MODEL=" 'models/gemini-3.5-flash' "):
             (p,) = _load_providers()
         self.assertEqual((p.model, p.api_keys), ("gemini-3.5-flash", ("k1",)))
+
+    def test_model_fallback_list_cleaned(self):
+        with self._env(GEMINI_API_KEYS="k1", GEMINI_MODEL="models/gemini-4-hydrogen, gemini-3.6-flash ,"):
+            (p,) = _load_providers()
+        self.assertEqual(p.model, "gemini-4-hydrogen,gemini-3.6-flash")
 
     def test_settings_clean_values(self):
         with self._env(DISCORD_TOKEN='  "tok.en" ', DATABASE_URL='"sqlite:///data/x.db"'):
