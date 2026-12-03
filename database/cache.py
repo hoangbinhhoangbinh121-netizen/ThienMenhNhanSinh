@@ -92,9 +92,27 @@ class RedisCache:
         finally:  # chỉ xoá nếu vẫn là chủ khoá
             await self.r.eval("if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) end return 0", 1, key, token)
 
+    async def ping(self) -> None:
+        await self.r.ping()
+
     async def close(self) -> None:
         await self.r.aclose()
 
 
 def make_cache(url: str | None):
     return RedisCache(url) if url else MemoryCache()
+
+
+async def make_cache_checked(url: str | None):
+    """v3: như make_cache nhưng nếu Redis không kết nối được (chưa cài/không chạy) thì quay về cache bộ nhớ thay vì để mọi lệnh lỗi."""
+    if not url:
+        return MemoryCache()
+    import logging
+
+    try:
+        cache = RedisCache(url)
+        await asyncio.wait_for(cache.ping(), 5)
+        return cache
+    except Exception as e:  # ImportError, ConnectionError, Timeout…
+        logging.getLogger(__name__).warning("Không kết nối được Redis (%s) → dùng cache bộ nhớ. Bỏ trống REDIS_URL để tắt cảnh báo.", type(e).__name__)
+        return MemoryCache()

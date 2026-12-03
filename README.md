@@ -5,11 +5,19 @@ Python 3.12+ · discord.py 2.x · SQLite (mặc định) hoặc PostgreSQL · Re
 
 ## Chạy nhanh
 ```bash
-cp .env.example .env            # điền DISCORD_TOKEN, ADMIN_IDS, API key AI
+cp .env.example .env            # (v3: bỏ qua bước này cũng được – bot tự tạo .env) điền DISCORD_TOKEN, ADMIN_IDS, API key AI
 docker compose up -d --build    # bot + PostgreSQL + Redis
 ```
 Chạy thủ công (không cần database server): `pip install -r requirements.txt && python main.py` – dữ liệu lưu trong **một file `data/tmns.db`** (SQLite), schema tự tạo khi khởi động.
 Muốn dùng PostgreSQL: đặt `DATABASE_URL=postgresql://…` và `pip install -r requirements-postgres.txt`.
+
+## Mới ở v3 – tự tạo `.env`, chạy được trên host nhỏ
+* **Tự tạo / tự bổ sung `.env` khi khởi động** (`envfile.py`): chưa có file → tạo mới với mọi biến (`DISCORD_TOKEN`, `GEMINI_API_KEYS`, `GEMINI_MODEL`, `DATABASE_URL`, `ADMIN_IDS`…); đã có file → chỉ **thêm biến còn thiếu** ở cuối, không sửa/xoá dòng của bạn. Lần đầu chạy chưa có token, bot ghi log hướng dẫn rồi dừng; mở `.env` (tab **Files** của host), điền `DISCORD_TOKEN` và `GEMINI_API_KEYS`, bấm Start lại.
+* Biến đặt ở tab Startup/Variables của host được ưu tiên hơn `.env`; biến để trống được coi như chưa đặt. Tự bỏ khoảng trắng/dấu ngoặc kép thừa; chấp nhận cả `GEMINI_API_KEY` (số ít) và nhiều key cách nhau dấu phẩy/xuống dòng; `GEMINI_MODEL=models/gemini-…` được tự rút gọn.
+* **Gemini mặc định `gemini-3.6-flash`** (`gemini-2.0-flash` của v2 đã ngừng phục vụ nên sẽ báo 404). Đổi model bằng `GEMINI_MODEL`.
+* `DATABASE_URL` trỏ PostgreSQL mà chưa cài `asyncpg` → **tự dùng SQLite** `data/tmns.db` kèm cảnh báo (v2 bị sập với lỗi "Thiếu thư viện asyncpg").
+* `REDIS_URL` đặt nhưng không kết nối được → tự dùng cache bộ nhớ. Mẫu `.env` mới để trống `REDIS_URL`.
+* Khi khởi động bot in tóm tắt cấu hình (DB, provider AI + số key, Redis) – không bao giờ in token/key.
 
 ## Lưu dữ liệu bằng file DB (SQLite) – v2
 Không cần Postgres. Toàn bộ dữ liệu nằm trong `data/tmns.db`; file này được tạo tự động và có thể sao lưu / chuyển máy như một file bình thường.

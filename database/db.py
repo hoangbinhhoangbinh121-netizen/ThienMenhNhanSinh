@@ -85,4 +85,11 @@ UNIQUE_VIOLATIONS: tuple[type[BaseException], ...] = (_SqliteUnique,) + ((asyncp
 def open_database(url: str):
     """Tạo đối tượng DB phù hợp với DATABASE_URL (chưa kết nối)."""
     path = sqlite_path_from_url(url)
-    return SqliteDatabase(path) if path is not None else Database(url)
+    if path is not None:
+        return SqliteDatabase(path)
+    if asyncpg is None:
+        # v3: host nhỏ (VibeHost…) không có PostgreSQL/asyncpg → không sập nữa, tự dùng file SQLite mặc định.
+        log.warning("DATABASE_URL không phải SQLite nhưng chưa cài asyncpg → TỰ DÙNG SQLite (data/tmns.db). "
+                    "Muốn dùng PostgreSQL: cài requirements-postgres.txt. Muốn tắt cảnh báo này: đặt DATABASE_URL=sqlite:///data/tmns.db")
+        return SqliteDatabase("data/tmns.db")
+    return Database(url)

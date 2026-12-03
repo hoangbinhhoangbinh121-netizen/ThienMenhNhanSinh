@@ -8,7 +8,7 @@ from ai.manager import APIManager, build_manager
 from ai.usage import AIUsageSink, sync_ai_metadata
 from character.generator import CharacterGenerator
 from config import Settings
-from database.cache import make_cache
+from database.cache import make_cache_checked
 from database import dbsync
 from database.db import Database, open_database
 from economy.pricing import PricingService
@@ -60,7 +60,7 @@ async def build_services(settings: Settings) -> Services:
         await dbsync.restore_on_startup(db.path, settings.db_restore_url, settings.db_restore_mode)
     await db.connect()
     await db.apply_schema()
-    cache = make_cache(settings.redis_url)
+    cache = await make_cache_checked(settings.redis_url)
     registry = WorldRegistry().discover()
     await sync_registry(db, registry)
 
