@@ -6,3 +6,6 @@ data/
 *.db
 *.db-journal
 *.db.gz
+.env
+data/
+backups/
