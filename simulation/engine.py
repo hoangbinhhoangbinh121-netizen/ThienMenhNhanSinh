@@ -175,8 +175,11 @@ class SimulationEngine:
         nl = NewLife.from_dict(pv.newlife)
         cost = self.pricing.cost(pv.world_key, pv.difficulty, pv.form)
         lifetime_id = str(uuid.uuid4())
+        # Lần thử đầu dùng life:{token}; nếu giao dịch đó đã bị hoàn tác (AI lỗi) thì lần bấm lại dùng life:{token}:{n} để không dính "đã bị hoàn tác".
+        n_rb = await self.db.fetchval("SELECT COUNT(*) FROM wallet_transactions WHERE idempotency_key LIKE $1 AND status='rolled_back'", f"life:{token}%") or 0
+        idem_key = f"life:{token}" if not n_rb else f"life:{token}:{n_rb}"
         try:
-            tx = await self.wallet.reserve(user_id, cost, idem_key=f"life:{token}", reason=f"Khởi tạo nhân sinh – {self.registry.get(pv.world_key).profile.name}",
+            tx = await self.wallet.reserve(user_id, cost, idem_key=idem_key, reason=f"Khởi tạo nhân sinh – {self.registry.get(pv.world_key).profile.name}",
                                            ref_type="lifetime", ref_id=lifetime_id, meta={"world": pv.world_key, "difficulty": pv.difficulty, "form": pv.form})
         except InsufficientFunds as e:
             raise SimulationError(f"Không đủ Linh Thạch: cần {e.need:,}, khả dụng {e.available:,} (đơn vị Hạ phẩm).") from None

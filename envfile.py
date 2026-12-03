@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 ENV_PATH = ROOT / ".env"
 
 # Nhiều model cách nhau dấu phẩy = danh sách dự phòng: model đầu bị 404 (không tồn tại/đã ngừng) thì thử model kế tiếp.
-DEFAULT_GEMINI_MODEL = "gemini-3.6-flash,gemini-3.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash-lite"
 
 
 @dataclass(frozen=True)

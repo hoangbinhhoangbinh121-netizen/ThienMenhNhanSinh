@@ -138,6 +138,14 @@ class CreationView(OwnerView):
             await interaction.edit_original_response(view=self)
             await interaction.followup.send(str(err), ephemeral=True)
             return
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("confirm_creation lỗi ngoài dự kiến")
+            for item in self.children:
+                item.disabled = False
+            await interaction.edit_original_response(view=self)
+            await interaction.followup.send("Có lỗi hệ thống khi khởi tạo. Linh Thạch của bạn chưa bị trừ – hãy bấm Xác nhận lại sau ít phút.", ephemeral=True)
+            return
         e, view = await scene_payload(self.s, interaction.user.id)
         await interaction.edit_original_response(embed=e, view=view)
         self.stop()

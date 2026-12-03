@@ -82,6 +82,9 @@ class GeminiProvider(Provider):
                     self._dead.add(m)
                     last_err = e
                     continue
+                if e.status in (500, 502, 503, 504) and i < len(candidates) - 1:  # model đang quá tải (503 high demand) → thử ngay model dự phòng, không đánh dấu chết
+                    last_err = e
+                    continue
                 if e.status == 404:
                     self._dead.add(m)
                 raise

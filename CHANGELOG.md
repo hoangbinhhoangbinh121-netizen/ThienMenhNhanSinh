@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.0.0
+- Sửa lỗi bấm "Xác nhận khởi tạo" lại sau khi AI lỗi bị `WalletError: Giao dịch này đã bị hoàn tác`: mỗi lần thử lại dùng khóa idempotency mới (`life:{token}:{n}`), Linh Thạch vẫn chỉ trừ khi tạo thành công.
+- `ui/views.py`: lỗi ngoài dự kiến khi xác nhận không còn làm nút bị khóa; nút được bật lại và báo "Linh Thạch chưa bị trừ".
+- Gemini: khi một model trả 500/502/503/504 (quá tải) thì thử ngay model dự phòng kế tiếp trong `GEMINI_MODEL`, không đánh dấu model chết; model 404 vẫn được nhớ và bỏ qua.
+- Mặc định `GEMINI_MODEL=gemini-4-hydrogen,gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash-lite` (từ Gemini 4 Hydrogen xuống dần).
+- Thêm `tools/gemini-relay` (relay Vercel vùng sin1) cho host bị Google chặn vùng (HTTP 400 "User location is not supported"). Đặt `GEMINI_BASE_URL=https://<project>.vercel.app/v1beta`.
+
 ## v3.0.3
 - `.env` / `.env.example` chỉ còn các dòng `KEY=giá_trị` (bỏ mô tả, tiêu đề); mô tả chuyển sang bảng trong README. Biến tự thêm vào file cũ cũng không kèm chú thích.
 - Mặc định Gemini đổi sang `gemini-3.6-flash,gemini-3.5-flash`; `GEMINI_MODEL` nhận danh sách dự phòng, model bị 404 tự chuyển sang model kế tiếp và được nhớ.

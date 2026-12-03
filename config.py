@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 import envfile
 
-VERSION = "3.0.3"
+VERSION = "4.0.0"
 
 
 def _env(name: str, default: str = "") -> str:
@@ -65,7 +65,7 @@ class ProviderConfig:
 _DEFAULTS = {
     "openai": ("openai", "https://api.openai.com/v1", "gpt-4o-mini", 0.15, 0.60),
     "deepseek": ("openai", "https://api.deepseek.com/v1", "deepseek-chat", 0.27, 1.10),
-    # gemini-2.0-flash đã ngừng phục vụ → v3 mặc định gemini-3.6-flash (dự phòng gemini-3.5-flash). Giá USD/1M token ở đây chỉ là ước tính để thống kê chi phí
+    # v4: mặc định gemini-4-hydrogen, dự phòng lần lượt 3.8 → 3.7 → 3.6 flash → 3.5 flash-lite. Giá USD/1M token ở đây chỉ là ước tính để thống kê chi phí
     "gemini": ("gemini", "https://generativelanguage.googleapis.com/v1beta", envfile.DEFAULT_GEMINI_MODEL, 1.50, 7.50),
     "custom": ("openai", "", "", 0.0, 0.0),
 }
